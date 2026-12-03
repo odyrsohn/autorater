@@ -56,4 +56,10 @@ resource "aws_cloudwatch_metric_alarm" "alert_storm" {
   threshold           = 10
   comparison_operator = "GreaterThanThreshold"
   treat_missing_data  = "notBreaching"
+  alarm_actions       = [data.aws_sns_topic.critical_alerts.arn]
+}
+
+# Account-wide critical alerts topic (aya-ops infra/alerts, decision D12).
+data "aws_sns_topic" "critical_alerts" {
+  name = "critical-alerts"
 }
