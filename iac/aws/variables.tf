@@ -54,6 +54,12 @@ variable "vpc_id" {
   type        = string
 }
 
+variable "enable_service_discovery" {
+  description = "Create the Cloud Map private DNS namespace the miner uses to reach the alerting service ($0.50/month hosted zone). Unset = off in dev, on elsewhere. Alerts are not delivered while it is off."
+  type        = bool
+  default     = null
+}
+
 variable "miner_schedule" {
   description = "EventBridge cron/rate expression triggering the mining sweep"
   type        = string

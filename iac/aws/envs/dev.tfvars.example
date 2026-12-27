@@ -5,3 +5,6 @@ vpc_security_group_ids = ["sg-0123456789abcdef0"]
 data_lake_bucket       = "llm-ingestion-dev-data-lake-<account-id>"
 miner_schedule         = "rate(1 hour)"
 miner_schedule_enabled = false
+
+# Set true to deliver alerts in dev (adds a $0.50/month private DNS zone).
+# enable_service_discovery = true
