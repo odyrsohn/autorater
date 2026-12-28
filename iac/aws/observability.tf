@@ -26,8 +26,9 @@ resource "aws_xray_sampling_rule" "pipeline" {
 }
 
 resource "aws_xray_group" "pipeline" {
-  group_name        = "${var.app_name}-${var.env}"
-  filter_expression = "service(begin_with(\"${var.app_name}\"))"
+  group_name = "${var.app_name}-${var.env}"
+  # X-Ray filters cannot match a service-name prefix, so list each service.
+  filter_expression = join(" OR ", [for s in ["miner", "alerting"] : "service(\"${var.app_name}-${s}\")"])
 }
 
 # Regression alerts dispatched — the signal the on-call watches. Matches
