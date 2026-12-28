@@ -63,13 +63,11 @@ class MiningWorker:
         alerts: AlertClient,
         judge: BaseJudge | None = None,
         results: ResultsSink | None = None,
-        poll_interval: float = 10.0,
     ):
         self.source = source
         self.alerts = alerts
         self.judge = judge or MockJudge()
         self.results = results
-        self.poll_interval = poll_interval
         self.detector = SlidingWindowDetector()
         self.dedup = SemanticDeduplicator()
         self.safety = SafetyClassifier()
@@ -216,23 +214,23 @@ class MiningWorker:
         )
 
     async def run(self) -> None:
+        """One sweep: process everything new, then return so the task exits."""
         obslog.log_event(
             log,
             "sweep_started",
             sweep_id=self.sweep_id,
             judge_model=self.judge.model,
-            poll_interval_seconds=self.poll_interval,
         )
-        while not self._stop.is_set():
-            for record in self.source.poll():
-                await self.process_record(record)
-            if self.results is not None:
-                self.results.flush(self.sweep_id)
-            self.report()
-            try:
-                await asyncio.wait_for(self._stop.wait(), timeout=self.poll_interval)
-            except TimeoutError:
-                continue
+        for record in self.source.poll():
+            # Checked before processing, so the cursor never passes a record
+            # that was not handled.
+            if self._stop.is_set():
+                break
+            await self.process_record(record)
+            await asyncio.sleep(0)  # let a pending SIGTERM set the flag
+        if self.results is not None:
+            self.results.flush(self.sweep_id)
+        self.report()
 
     def report(self) -> None:
         # Keys are a compatibility contract: CloudWatch metric filters
@@ -273,7 +271,6 @@ async def main() -> int:
             loop.add_signal_handler(sig, worker.stop)
 
         await worker.run()
-        worker.report()
     finally:
         cursor_store.release_lease(owner)
     return 0

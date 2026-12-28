@@ -94,7 +94,8 @@ validate in CI regardless of the active provider.
    (`service_discovery.tf`) so the miner can still resolve it at a stable
    name. The namespace is off in dev by default to avoid its hosted-zone
    charge (`enable_service_discovery`); dev alerts are not delivered while
-   it is off. Azure needs no equivalent toggle. `iac/azure` still runs alerting as an always-on 2-replica
+   it is off. Azure needs no equivalent toggle. Likewise, the customer key
+   for the results bucket is off in dev (`enable_customer_managed_key`). `iac/azure` still runs alerting as an always-on 2-replica
    Container App. Azure Container Apps have native KEDA-based scale-to-zero
    (`min_replicas = 0` + a scale rule) — likely a *simpler* fix on that side
    than the AWS orchestration, not just a translation. Also added on the

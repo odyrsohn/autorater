@@ -13,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from miner import obslog
 from miner.alerts import AlertClient
 from miner.results import LocalResultsSink
+from miner.sources import FileCursorStore, LocalDirSource
 from miner.worker import MiningWorker
 
 
@@ -50,6 +51,49 @@ def events(buf: io.StringIO, msg: str) -> list[dict]:
 
 
 LOOP_RESPONSE = "I will check the database. " * 30
+
+
+class TestSweep(unittest.TestCase):
+    """REQ-STATE-9: a sweep makes one pass over the new records and returns."""
+
+    def sweep(self, tmp, stop_after=None):
+        data = Path(tmp) / "data"
+        data.mkdir(exist_ok=True)
+        for name in ("a", "b", "c"):
+            record = {"tenant_id": name, "prompt": name, "response": LOOP_RESPONSE}
+            (data / f"{name}.jsonl").write_text(json.dumps(record) + "\n")
+        store = FileCursorStore(str(Path(tmp) / "cursor.json"))
+        worker = MiningWorker(
+            source=LocalDirSource(str(data), store),
+            alerts=FakeAlerts(),
+            results=LocalResultsSink(str(Path(tmp) / "results")),
+        )
+        if stop_after:
+            process = worker.process_record
+
+            async def process_then_stop(record):
+                await process(record)
+                if worker.records_seen == stop_after:
+                    worker.stop()
+
+            worker.process_record = process_then_stop
+        run(asyncio.wait_for(worker.run(), timeout=5))
+        return worker
+
+    def test_returns_after_one_pass_and_reports_once(self):
+        buf = capture_logger()
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(self.sweep(tmp).records_seen, 3)
+            self.assertEqual(len(events(buf, "sweep_summary")), 1)
+            self.assertEqual(len(events(buf, "results_flushed")), 1)
+            self.assertEqual(self.sweep(tmp).records_seen, 0)
+
+    def test_stop_keeps_results_and_leaves_the_rest_for_next_time(self):
+        buf = capture_logger()
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(self.sweep(tmp, stop_after=1).records_seen, 1)
+            self.assertEqual(events(buf, "results_flushed")[0]["records"], 1)
+            self.assertEqual(self.sweep(tmp).records_seen, 2)
 
 
 class TestPipelineCostGate(unittest.TestCase):

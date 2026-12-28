@@ -192,7 +192,7 @@ jobs:
         if: env.CLOUD_PROVIDER == 'aws' && matrix.service == 'alerting'
         run: |
           aws ecs update-service \
-            --cluster autorater-prod \
+            --cluster autorater-${{ vars.TF_ENV || 'dev' }} \
             --service alerting \
             --force-new-deployment
         # The miner needs no rollout: EventBridge launches the freshly pushed

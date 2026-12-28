@@ -49,6 +49,9 @@ records.
   different primitive. `BlobSource` resumes via client-side filtering of a
   lexicographically ordered listing (Blob has no `StartAfter`), preserving
   the same at-least-once/chronological guarantees as `S3Source`.
+- **REQ-STATE-9** A sweep makes one pass over the new records, flushes its
+  results, logs one `sweep_summary` and exits. On SIGTERM it stops after the
+  current record; the next sweep continues from there.
 
 ## Anchors
 
@@ -62,6 +65,7 @@ records.
 | REQ-STATE-6 | `release_lease` in `worker.main` finally; `LEASE_TTL_SECONDS` | `test_expired_lease_taken_over`, `test_lease_reentrant_for_same_owner` |
 | REQ-STATE-7 | `LocalDirSource.poll` | `TestLocalDirSourceResume.*` |
 | REQ-STATE-8 | `sources.py` `cursor_store_from_env`/`source_from_env`; `results.py` `results_sink_from_env`; `azure_sources.py` `TableCursorStore`/`BlobSource` | `tests/test_azure_adapters.py` (all classes) |
+| REQ-STATE-9 | `worker.py` `MiningWorker.run` | `tests/test_worker.py` `TestSweep` |
 
 ## Verification
 

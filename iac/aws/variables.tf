@@ -60,6 +60,12 @@ variable "enable_service_discovery" {
   default     = null
 }
 
+variable "enable_customer_managed_key" {
+  description = "Encrypt the results bucket with a dedicated KMS key ($1/month) instead of the free AWS-managed aws/s3 key. Unset = off in dev, on elsewhere."
+  type        = bool
+  default     = null
+}
+
 variable "miner_schedule" {
   description = "EventBridge cron/rate expression triggering the mining sweep"
   type        = string
