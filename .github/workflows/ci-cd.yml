@@ -106,6 +106,7 @@ jobs:
         env:
           TF_AWS_DEV_TFVARS: ${{ secrets.TF_AWS_DEV_TFVARS }}
       - name: Plan
+        shell: bash # enables pipefail, so a failed plan is not hidden by tee
         working-directory: iac/${{ env.CLOUD_PROVIDER }}
         run: |
           terraform init
@@ -191,7 +192,7 @@ jobs:
         if: env.CLOUD_PROVIDER == 'aws' && matrix.service == 'alerting'
         run: |
           aws ecs update-service \
-            --cluster autorater-prod \
+            --cluster autorater-${{ vars.TF_ENV || 'dev' }} \
             --service alerting \
             --force-new-deployment
         # The miner needs no rollout: EventBridge launches the freshly pushed

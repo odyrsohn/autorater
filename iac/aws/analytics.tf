@@ -14,13 +14,21 @@ resource "aws_s3_bucket_public_access_block" "results" {
   restrict_public_buckets = true
 }
 
-# Customer-managed (not the AWS-owned aws/s3 key) so the results lake has
-# its own auditable key + rotation, per Trivy avd-aws-0132. The key policy
+# Outside dev the key is customer-managed, so the results lake has its own
+# auditable key + rotation, per Trivy avd-aws-0132. It costs $1/month, so dev
+# uses the free AWS-managed aws/s3 key by default
+# (var.enable_customer_managed_key). The key policy
 # grants same-account principals GenerateDataKey/Decrypt only when the
 # request comes via S3 — i.e. anyone who already has s3:GetObject on this
 # bucket (Athena queries included) keeps working exactly as with the
 # managed key; this isn't opened up beyond that.
+locals {
+  customer_managed_key_enabled = coalesce(var.enable_customer_managed_key, var.env != "dev")
+}
+
 resource "aws_kms_key" "results" {
+  count = local.customer_managed_key_enabled ? 1 : 0
+
   description         = "CMK for the ${var.app_name}-${var.env} results bucket"
   enable_key_rotation = true
 
@@ -57,7 +65,7 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "results" {
   rule {
     apply_server_side_encryption_by_default {
       sse_algorithm     = "aws:kms"
-      kms_master_key_id = aws_kms_key.results.arn
+      kms_master_key_id = one(aws_kms_key.results[*].arn) # null = aws/s3
     }
     bucket_key_enabled = true
   }
@@ -100,21 +108,23 @@ resource "aws_iam_role_policy" "miner_results" {
 
   policy = jsonencode({
     Version = "2012-10-17"
-    Statement = [
+    Statement = concat([
       {
         Effect   = "Allow"
         Action   = ["s3:PutObject"]
         Resource = "${aws_s3_bucket.results.arn}/results/*"
       },
-      {
+      ],
+      # The aws/s3 managed key needs no grant: its key policy already covers
+      # same-account callers going through S3.
+      [for key in aws_kms_key.results : {
         Effect   = "Allow"
         Action   = ["kms:GenerateDataKey"]
-        Resource = aws_kms_key.results.arn
+        Resource = key.arn
         Condition = {
           StringEquals = { "kms:ViaService" = "s3.${var.aws_region}.amazonaws.com" }
         }
-      },
-    ]
+    }])
   })
 }
 

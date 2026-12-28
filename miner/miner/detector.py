@@ -118,7 +118,7 @@ class SlidingWindowDetector:
     def _evict(self) -> None:
         horizon = self.now() - self.window_seconds
         while self.events and self.events[0][0] < horizon:
-            ts, failed = self.events.popleft()
+            _ts, failed = self.events.popleft()
             # Evicted events feed the baseline: the past window becomes history.
             rate = 1.0 if failed else 0.0
             if self._baseline is None:

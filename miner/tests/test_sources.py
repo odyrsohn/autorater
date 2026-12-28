@@ -3,6 +3,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from typing import ClassVar
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -111,7 +112,7 @@ def make_s3_source(objects, store):
 
 
 class TestS3SourceResume(unittest.TestCase):
-    OBJECTS = {
+    OBJECTS: ClassVar[dict] = {
         "tenants/acme/2026/07/01/a.json": {"record_id": "r1"},
         "tenants/acme/2026/07/02/b.json": {"record_id": "r2"},
         "tenants/acme/notes.txt": {"record_id": "ignored"},

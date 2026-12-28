@@ -22,6 +22,7 @@ import os
 import re
 import urllib.request
 from dataclasses import dataclass
+from typing import ClassVar
 
 from miner import obslog
 
@@ -191,7 +192,7 @@ class MockJudge(BaseJudge):
     # "hallucination"/"ASR-TTS" on-call scenario) are reproducible without a
     # real judge: retrieval_failure commonly manifests as the model filling
     # a retrieval gap with fabricated content (classic RAG hallucination).
-    _CATEGORY_BY_MODE = {
+    _CATEGORY_BY_MODE: ClassVar[dict[str, str]] = {
         "non_terminating_loop": "format",
         "retrieval_failure": "hallucination",
         "truncated_output": "format",

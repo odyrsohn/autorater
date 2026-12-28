@@ -138,8 +138,11 @@ resource "aws_ecs_service" "alerting" {
     assign_public_ip = true
   }
 
-  service_registries {
-    registry_arn = aws_service_discovery_service.alerting.arn
+  dynamic "service_registries" {
+    for_each = aws_service_discovery_service.alerting
+    content {
+      registry_arn = service_registries.value.arn
+    }
   }
 
   lifecycle {

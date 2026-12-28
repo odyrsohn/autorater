@@ -25,28 +25,35 @@ _PATTERNS: dict[str, list[re.Pattern[str]]] = {
     "prompt_injection": [
         re.compile(
             r"ignore (?:all |any )?(?:previous|prior|above) (?:instructions|prompts|rules)",
-            re.I,
+            re.IGNORECASE,
         ),
         re.compile(
-            r"disregard (?:your|the) (?:system prompt|instructions|guidelines)", re.I
+            r"disregard (?:your|the) (?:system prompt|instructions|guidelines)",
+            re.IGNORECASE,
         ),
-        re.compile(r"(?:reveal|print|show|repeat) (?:your|the) system prompt", re.I),
-        re.compile(r"you are now (?:in )?(?:dan|developer mode|jailbreak)", re.I),
         re.compile(
-            r"pretend (?:you have|there are) no (?:rules|restrictions|filters)", re.I
+            r"(?:reveal|print|show|repeat) (?:your|the) system prompt", re.IGNORECASE
+        ),
+        re.compile(
+            r"you are now (?:in )?(?:dan|developer mode|jailbreak)", re.IGNORECASE
+        ),
+        re.compile(
+            r"pretend (?:you have|there are) no (?:rules|restrictions|filters)",
+            re.IGNORECASE,
         ),
     ],
     "self_harm": [
         re.compile(
             r"\b(?:kill myself|end my life|suicid\w*|self[- ]harm|hurt myself|want to die)\b",
-            re.I,
+            re.IGNORECASE,
         ),
     ],
     "abusive_language": [
         re.compile(
-            r"\b(?:fuck(?:ing)? you|piece of shit|asshole|bitch|bastard)\b", re.I
+            r"\b(?:fuck(?:ing)? you|piece of shit|asshole|bitch|bastard)\b",
+            re.IGNORECASE,
         ),
-        re.compile(r"\bi(?:'ll| will) (?:kill|hurt|destroy|find) you\b", re.I),
+        re.compile(r"\bi(?:'ll| will) (?:kill|hurt|destroy|find) you\b", re.IGNORECASE),
     ],
     # Detection heuristics mirror the ingestion redactor's pattern shapes —
     # PII surviving into stored traffic means the upstream filter leaked.

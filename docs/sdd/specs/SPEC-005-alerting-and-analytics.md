@@ -33,6 +33,8 @@ verdict queryable for reports, cost tracking and regression forensics.
   APIs; with no URL configured a channel logs its payload (mock mode).
 - **REQ-OUT-4** If every channel fails, the webhook returns `502` (the
   miner logs it; alert is lost — accepted, results row still exists).
+  The same applies on AWS where `enable_service_discovery` is off (the dev
+  default): the miner cannot resolve the webhook and alerts are not sent.
 - **REQ-OUT-5** Channel credentials come from SSM
   (`/projects/autorater/SLACK_WEBHOOK_URL`, `PAGERDUTY_ROUTING_KEY`).
 - **REQ-OUT-10** The alerting service logs the canonical JSON envelope
@@ -102,7 +104,7 @@ verdict queryable for reports, cost tracking and regression forensics.
 | REQ-OUT-1 | `alerting/handler.go` `handleAlert` | `handler_test.go` `TestValidation` |
 | REQ-OUT-2 | `alerting/dedupe/dedupe.go` `Cache.Admit` | `dedupe_test.go` all; `TestDuplicateFingerprintSuppressed` |
 | REQ-OUT-3 | `handler.go` routing; `dispatch/dispatch.go` | `TestHighSeverityGoesToSlackOnly`, `TestCriticalPagesBothChannels` |
-| REQ-OUT-4 | `handler.go` delivered==0 branch | `TestAllChannelsFailingReturns502` |
+| REQ-OUT-4 | `handler.go` delivered==0 branch; `iac/aws/service_discovery.tf` | `TestAllChannelsFailingReturns502` |
 | REQ-OUT-5 | `iac/aws/secrets.tf`, `iac/aws/ecs.tf` alerting secrets | terraform validate |
 | REQ-OUT-6 | `miner/miner/results.py` `ResultsSink.flush`; `worker.py` `_judge_case` results dict | `tests/test_results.py`; `test_worker.py` `TestResultsWiring`, `TestSliceDimensionPropagation.test_results_row_carries_dims` |
 | REQ-OUT-7 | `iac/aws/analytics.tf` Glue table columns + projection params | terraform validate + schema review |
