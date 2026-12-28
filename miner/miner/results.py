@@ -11,7 +11,7 @@ from __future__ import annotations
 import json
 import logging
 import os
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from miner import obslog
@@ -27,14 +27,14 @@ class ResultsSink:
         self.flushed = 0
 
     def write(self, record: dict) -> None:
-        record.setdefault("ts", datetime.now(timezone.utc).isoformat())
+        record.setdefault("ts", datetime.now(UTC).isoformat())
         self._buffer.append(record)
 
     def flush(self, sweep_id: str) -> str | None:
         """Persist the buffered records; returns the destination or None."""
         if not self._buffer:
             return None
-        dt = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        dt = datetime.now(UTC).strftime("%Y-%m-%d")
         key = f"results/dt={dt}/{sweep_id}.jsonl"
         body = "\n".join(json.dumps(r) for r in self._buffer) + "\n"
         count = len(self._buffer)

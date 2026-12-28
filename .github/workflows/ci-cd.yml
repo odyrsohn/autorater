@@ -106,6 +106,7 @@ jobs:
         env:
           TF_AWS_DEV_TFVARS: ${{ secrets.TF_AWS_DEV_TFVARS }}
       - name: Plan
+        shell: bash # enables pipefail, so a failed plan is not hidden by tee
         working-directory: iac/${{ env.CLOUD_PROVIDER }}
         run: |
           terraform init

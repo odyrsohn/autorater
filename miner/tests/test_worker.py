@@ -6,6 +6,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from typing import ClassVar
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -160,7 +161,7 @@ class TestSliceDimensionPropagation(unittest.TestCase):
     """The five on-call slice dimensions must survive from the record into
     the alert payload and the results row (plan item 2)."""
 
-    RECORD = {
+    RECORD: ClassVar[dict] = {
         "record_id": "r-1",
         "tenant_id": "acme",
         "prompt": "hola, ayuda",

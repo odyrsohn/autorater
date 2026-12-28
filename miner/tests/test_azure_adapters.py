@@ -10,8 +10,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-import miner.results as results
-import miner.sources as sources
+from miner import results, sources
 from miner.azure_sources import BlobSource, TableCursorStore, _row_key
 
 
@@ -193,7 +192,7 @@ class TestBlobResultsSink(unittest.TestCase):
         self.assertRegex(
             dest, r"^results/results/dt=\d{4}-\d{2}-\d{2}/sweep123\.jsonl$"
         )
-        ((name, data),) = client.uploads.items()
+        ((_name, data),) = client.uploads.items()
         self.assertEqual(json.loads(data.decode().strip())["case_id"], "c1")
 
 
